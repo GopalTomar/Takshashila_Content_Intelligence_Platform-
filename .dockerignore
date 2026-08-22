@@ -1,0 +1,36 @@
+# Keep secrets, local data, and build cruft out of the Docker image layers.
+# Without this, `COPY . .` bakes .env and data/service_account.json into the image.
+
+# --- secrets (never bake into an image) ---
+.env
+.env.local
+.env.*.local
+data/service_account.json
+service_account.json
+**/*service_account*.json
+
+# --- local state that must NOT ship in the image (mount a volume instead) ---
+data/tcip.sqlite3
+data/tcip.sqlite3-*
+data/vector_db/*.npy
+data/vector_db/*.faiss
+data/vector_db/*.json
+data/documents/
+data/knowledge_base/
+data/roadmaps/*.pdf
+logs/*.log*
+
+# --- python / tooling cruft ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.git/
+.gitignore
+.DS_Store
+
+# --- docs / tests not needed at runtime (optional, keeps image lean) ---
+CHANGELOG_*.md
+CHANGES_*.md
+tests/

@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    container_name: tcip-app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      TCIP_START_SCHEDULER: "false"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    container_name: tcip-scheduler
+    command: ["python", "-m", "crawler.scheduler"]
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - app
+    restart: unless-stopped

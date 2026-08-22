@@ -1,0 +1,40 @@
+# --- core application -------------------------------------------------------
+streamlit>=1.36,<2
+pandas>=2.0
+numpy>=1.24
+plotly>=5.20
+python-dotenv>=1.0
+requests>=2.31
+
+# --- crawling and parsing ---------------------------------------------------
+beautifulsoup4>=4.12
+lxml>=5.0
+pypdf>=4.2
+feedparser>=6.0
+
+cryptography>=42.0     # AES-encrypted PDFs, which several government sites publish
+reportlab>=4.0        # branded PDF roadmap export from the content planner
+
+# --- ingestion --------------------------------------------------------------
+openpyxl>=3.1
+
+# --- automation -------------------------------------------------------------
+APScheduler>=3.10
+
+# --- retrieval (optional but recommended) -----------------------------------
+# The platform runs without these using a lexical fallback; install them for
+# semantic retrieval and cross-encoder reranking.
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+
+# --- optional extras --------------------------------------------------------
+# pyarrow>=15.0        # Parquet export of the knowledge base
+# playwright>=1.44     # JavaScript rendering during crawls (then: playwright install chromium)
+# openai>=1.30         # OpenAI embedding provider
+
+# --- tests ------------------------------------------------------------------
+pytest>=8.0
+
+# Google Calendar service-account integration (optional; only needed when GCAL_ENABLED=true)
+google-api-python-client>=2.100.0
+google-auth>=2.23.0

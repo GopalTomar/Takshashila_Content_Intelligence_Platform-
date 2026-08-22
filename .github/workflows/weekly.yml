@@ -1,0 +1,33 @@
+# Fallback scheduler for hosts where nothing stays alive at 06:00 Monday
+# (e.g. Streamlit Community Cloud). On Railway/DigitalOcean you normally run the
+# always-on `worker` process instead and can ignore this workflow.
+name: weekly-pipeline
+on:
+  schedule:
+    - cron: "30 0 * * 1"   # 00:30 UTC Monday = 06:00 IST Monday
+  workflow_dispatch: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Write service account key from secret (only if calendar is used)
+        if: ${{ secrets.GCAL_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          mkdir -p data
+          printf '%s' "${{ secrets.GCAL_SERVICE_ACCOUNT_JSON }}" > data/service_account.json
+      - name: Run the weekly content pipeline
+        run: python scripts/manage.py weekly-run
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GCAL_ENABLED: "true"
+          GCAL_CREDENTIALS_FILE: "service_account.json"
+          GCAL_CALENDAR_ID: ${{ secrets.GCAL_CALENDAR_ID }}
+          WEEKLY_PIPELINE_ENABLED: "true"
+          TCIP_TIMEZONE: "Asia/Kolkata"
